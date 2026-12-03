@@ -39,15 +39,8 @@ export async function GET(request: Request) {
       return Response.json([])
     }
 
-    const [dAno, dMes, dDia] = desde.split('-').map(Number)
-    const [hAno, hMes, hDia] = hasta.split('-').map(Number)
-
-    const utcDesde = new Date(Date.UTC(dAno, dMes - 1, dDia, 3, 0, 0))
-      .toISOString()
-      .split('T')[0]
-    const utcHasta = new Date(Date.UTC(hAno, hMes - 1, hDia + 1, 3, 0, 0))
-      .toISOString()
-      .split('T')[0]
+    // `viajes.fecha` es la fecha de la ruta (DATE), no la fecha de ingreso
+    // al sistema. El rango es inclusivo y se compara como YYYY-MM-DD.
 
     const { data: viajes, error } = await supabase
       .from('viajes')
@@ -59,8 +52,8 @@ export async function GET(request: Request) {
       `)
       .in('servicio_id', servicioIds)
       .eq('estado', 'terminado')
-      .gte('fecha', utcDesde)
-      .lte('fecha', utcHasta)
+      .gte('fecha', desde)
+      .lte('fecha', hasta)
       .order('fecha', { ascending: true })
 
     if (error) {

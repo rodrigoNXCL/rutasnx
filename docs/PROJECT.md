@@ -79,7 +79,7 @@ Plataforma operativa al 2026-11-27 (v2.6 + registro en nombre de chóferes), des
 - Puntos: guardado inmediato en IndexedDB, aviso de conexión lenta, timeout de subida de archivos (20 s), reintento/descarte de pendientes y sincronización por UUID; acepta puntos capturados dentro del período de una ruta ya cerrada
 - Puntos multiarchivo: `viaje_puntos.archivos` JSONB con `{url, nombre, tipo}`; `foto_guia_url` se conserva como imagen principal
 - Cliente: portal con sus servicios y rutas (kilómetros, puntos, guías y gastos tipo `peaje` en detalle) + informes PDF/CSV + resumen diario + informe de puntos y guías
-- Informes: solo rutas terminadas; el cliente solo gastos `peaje`, el admin/subadmin todos los gastos y URLs de imágenes; los informes, CSV y PDF listan todos los archivos del punto
+- Informes: solo rutas terminadas; filtran por `viajes.fecha` (fecha de la ruta) con rango inclusivo, sin depender de la fecha de ingreso; el cliente solo gastos `peaje`, el admin/subadmin todos los gastos y URLs de imágenes; los informes, CSV y PDF listan todos los archivos del punto
 - Valorizador KM: valor por km en rangos de fecha, con historial de auditoría e informe valorizado (km × valor)
 - Multi-usuario por cliente: varios logins pueden acceder a la info de un mismo cliente
 - Chofer multi-camión: al iniciar elige entre sus asignaciones activas; el servidor valida que el camión esté asignado
@@ -90,4 +90,4 @@ Plataforma operativa al 2026-11-27 (v2.6 + registro en nombre de chóferes), des
 - Guardrails de avance en `CURRENT.md` (sección "Guardrails (No Retroceder)")
 - Repo: https://github.com/rodrigoNXCL/rutasnx
 - URL: https://nxrutas.devnx-trans.workers.dev
-- Último deploy: 2026-11-27, Version ID `1a22546a-1395-4d2e-9ef3-35394a3cd834` (registro en nombre de chóferes para admin/subadmin)
+- Último deploy: 2026-12-03, Version ID `61094e14-2ef0-4d9a-9da3-52af6182dde8` (corrección del filtro de fechas de informes por `viajes.fecha`)

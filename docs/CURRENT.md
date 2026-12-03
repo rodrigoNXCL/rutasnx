@@ -74,6 +74,7 @@
 | 2026-11-27 | Sincronización offline: puntos pendientes se aceptan en rutas ya cerradas si fueron capturados dentro del período de la ruta; inicio de ruta idempotente; bloqueo de cierre con puntos pendientes | Desplegada | Version ID `cfced408-cf1c-44d8-89e1-18271a901d2d` |
 | 2026-11-27 | Navegación admin: menús desplegables Operación (Rutas, Reportes, Valorizador) y Administración (resto) | Desplegada | Version ID `83d394a9-f959-4585-98ae-8082b292adcc` |
 | 2026-11-27 | Registro en nombre de chóferes: `/admin/registros` para iniciar/cerrar rutas, puntos y gastos; admin sobre toda la empresa y subadmin solo con chóferes/camiones autorizados | Desplegada | Version ID `1a22546a-1395-4d2e-9ef3-35394a3cd834` |
+| 2026-12-03 | Corrección de informes: el rango de fechas filtra por `viajes.fecha` (fecha de ruta) de forma inclusiva; se elimina el desfase UTC que incluía rutas del día siguiente | Desplegada | Version ID `61094e14-2ef0-4d9a-9da3-52af6182dde8` |
 
 ## Guardrails (No Retroceder)
 
@@ -82,6 +83,7 @@
 - La evidencia es opcional: si se adjunta, el punto admite hasta 5 archivos (JPG/PNG/WEBP/PDF) con máximo 5 MB y PDF solo en el bucket `guias`; si no se adjunta, se guarda sin evidencia. No reintroducir la obligación de adjuntar.
 - Mantener el flujo local-first de puntos: guardar en IndexedDB, mostrar "Pendiente", sincronizar por UUID idempotente, timeout de 8 s para la sincronización del punto y timeout de subida de archivos de 20 s (`UPLOAD_ARCHIVOS_TIMEOUT_MS`) y opción "Descartar".
 - Los informes admin/cliente, CSV y PDF deben listar todos los archivos de `archivos`, no solo `foto_guia_url`.
+- Los informes, resúmenes y reportes deben filtrar por `viajes.fecha` (DATE, fecha de la ruta) con rango inclusivo `desde`–`hasta`. No usar `iniciado_at`, `created_at` ni conversiones UTC para el corte de fechas.
 - No recrear la ruta `580a5b1b-456e-4c6f-af10-cf6a0ca7a118` ni la foto `km-fotos/1794222187565-ttwcqkc53ok.jpg`.
 - Mantener `/api/upload` con subida múltiple y el bucket `guias` con `application/pdf` permitido.
 - Antes de desplegar: `npx tsc --noEmit`, `npm test` (21 pruebas) y `npm run build`; para Cloudflare, `npm run build:vinext` y `npm run deploy:prod`.
@@ -234,7 +236,7 @@ Reglas:
 - **URL**: https://nxrutas.devnx-trans.workers.dev
 - **Plataforma**: Cloudflare Workers (vinext)
 - **Repo**: https://github.com/rodrigoNXCL/rutasnx
-- **Último deploy**: 2026-11-27, Version ID `1a22546a-1395-4d2e-9ef3-35394a3cd834` (registro en nombre de chóferes para admin/subadmin)
+- **Último deploy**: 2026-12-03, Version ID `61094e14-2ef0-4d9a-9da3-52af6182dde8` (corrección del filtro de fechas de informes por `viajes.fecha`)
 
 ## Historial de Cambios
 
@@ -271,6 +273,7 @@ Detalles detectados durante las pruebas (2026-11-14) para corregir de forma orde
 | 13 | El chofer veía una patente “repetida” con badge Fruta: la UI mostraba las tarjetas de selección y además un panel del camión seleccionado. Se eliminó el panel duplicado y las tarjetas ahora muestran patente, marca, servicio y tipo; la API deduplica asignaciones idénticas (camión+servicio). | `src/app/chofer/registro/page.tsx`, `src/app/api/chofer/asignacion/route.ts` | Desplegado |
 | 14 | Ruta CTYL-61 del 26/11/2026 quedó con un punto pendiente en el teléfono porque la ruta se cerró antes de sincronizarlo y el servidor respondía “La ruta ya fue cerrada”. Ahora `POST /api/viajes/[id]/puntos` acepta puntos capturados dentro del período de la ruta (`iniciado_at`–`cerrado_at`) aunque esté cerrada; el inicio de ruta es idempotente ante reintentos; y el cierre se bloquea si quedan puntos pendientes en el dispositivo. | `src/app/api/viajes/[id]/puntos/route.ts`, `src/app/api/viajes/iniciar/route.ts`, `src/app/chofer/registro/page.tsx`, `src/app/chofer/registro/PuntosRuta.tsx` | Desplegado |
 | 15 | Registro en nombre de chóferes (`/admin/registros`): iniciar/cerrar rutas, agregar/corregir puntos y gestionar gastos para admin y subadmin autorizado. Pendiente prueba runtime con datos reales (especialmente subadmin y rutas cerradas). | `src/app/admin/registros/page.tsx`, `src/app/api/admin/registros/route.ts`, `src/lib/subadmin.ts`, `src/lib/viaje-access.ts` | Desplegado; pendiente verificación runtime |
+| 16 | Los informes mostraban rutas del día siguiente al rango solicitado (ej. 01/11–30/11 incluía 01/12). El cálculo UTC del límite superior generaba `hasta + 1 día`; ahora se compara directamente `viajes.fecha` con `desde`/`hasta` inclusivos en todos los informes admin/cliente. | `src/app/api/admin/informes/route.ts`, `src/app/api/admin/informes/puntos/route.ts`, `src/app/api/admin/resumen-diario/route.ts`, `src/app/api/admin/viajes/route.ts`, `src/app/api/cliente/informes/route.ts`, `src/app/api/cliente/informes/puntos/route.ts`, `src/app/api/cliente/resumen-diario/route.ts` | Desplegado |
 
 **Criterios confirmados:**
 - El **subadmin pertenece a la empresa** (no al cliente): **sí ve los gastos** de sus camiones asignados (informes y resumen diario con todos los tipos de gasto), acotado por `subadmin_camiones`.

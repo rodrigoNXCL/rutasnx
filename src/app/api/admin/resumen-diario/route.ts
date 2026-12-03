@@ -26,15 +26,8 @@ export async function GET(request: Request) {
       )
     }
 
-    const [dAno, dMes, dDia] = desde.split('-').map(Number)
-    const [hAno, hMes, hDia] = hasta.split('-').map(Number)
-
-    const utcDesde = new Date(Date.UTC(dAno, dMes - 1, dDia, 3, 0, 0))
-      .toISOString()
-      .split('T')[0]
-    const utcHasta = new Date(Date.UTC(hAno, hMes - 1, hDia + 1, 3, 0, 0))
-      .toISOString()
-      .split('T')[0]
+    // `viajes.fecha` es la fecha de la ruta (DATE), no la fecha de ingreso
+    // al sistema. El rango es inclusivo y se compara como YYYY-MM-DD.
 
     let viajesQuery = supabase
       .from('viajes')
@@ -47,8 +40,8 @@ export async function GET(request: Request) {
       `)
       .eq('empresa_id', session.empresa_id)
       .eq('estado', 'terminado')
-      .gte('fecha', utcDesde)
-      .lte('fecha', utcHasta)
+      .gte('fecha', desde)
+      .lte('fecha', hasta)
       .order('fecha', { ascending: true })
 
     if (camionesSubadmin !== null) {

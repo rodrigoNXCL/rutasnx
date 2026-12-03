@@ -201,3 +201,4 @@
 | 2026-11-10 | El chofer selecciona el camión al iniciar (múltiples asignaciones activas) y el servidor valida la asignación | Hay días en que el chofer sale en otro camión; se evita iniciar con camiones no asignados |
 | 2026-11-27 | Registro en nombre de un chófer (`/admin/registros`) para admin y subadmin | Permite poner al día datos atrasados sin compartir cuentas; el subadmin queda acotado a sus camiones y chóferes autorizados |
 | 2026-11-27 | Los gestores pueden agregar puntos y gastos a rutas cerradas | El admin necesita completar registros que el chófer cerró sin toda la información; el chofer mantiene la regla de captura dentro del período de la ruta |
+| 2026-12-03 | Los informes filtran por `viajes.fecha` con rango inclusivo y sin conversión UTC | El corte debe corresponder a la fecha de la ruta; el ajuste UTC anterior incluía rutas del día siguiente |
